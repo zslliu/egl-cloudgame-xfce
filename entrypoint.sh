@@ -92,13 +92,16 @@ echo 'Waiting for X Socket' && until [ -S "/tmp/.X11-unix/X${DISPLAY#*:}" ]; do 
 /usr/local/bin/selkies-gstreamer-resize "${DISPLAY_SIZEW}x${DISPLAY_SIZEH}"
 
 # Use VirtualGL to run the XFCE desktop environment with OpenGL if the GPU is available, otherwise use OpenGL with llvmpipe
+# Use VirtualGL to run the XFCE desktop environment with OpenGL if the GPU is available, otherwise use OpenGL with llvmpipe
 export XDG_SESSION_ID="${DISPLAY#*:}"
 export QT_LOGGING_RULES="${QT_LOGGING_RULES:-*.debug=false;qt.qpa.*=false}"
 if [ -n "$(nvidia-smi --query-gpu=uuid --format=csv,noheader | head -n1)" ] || [ -n "$(ls -A /dev/dri 2>/dev/null)" ]; then
   export VGL_FPS="${DISPLAY_REFRESH}"
-  /usr/bin/vglrun -d "${VGL_DISPLAY:-egl}" +wm /usr/bin/dbus-launch --exit-with-session /usr/bin/startxfce4 &
+  # 直接通过 vglrun 启动 XFCE 会话
+  /usr/bin/vglrun -d "${VGL_DISPLAY:-egl}" +wm startxfce4 &
 else
-  /usr/bin/dbus-launch --exit-with-session /usr/bin/startxfce4 &
+  # 无 GPU 时直接启动
+  startxfce4 &
 fi
 
 # Start Fcitx input method framework
